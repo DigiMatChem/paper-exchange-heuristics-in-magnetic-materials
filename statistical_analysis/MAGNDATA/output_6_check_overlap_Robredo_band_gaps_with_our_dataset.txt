@@ -1,0 +1,11 @@
+Robredo table: 522 materials (247 metallic, 273 gapped, 2 undetermined at best-fit U).
+
+------------------------------------------------------------
+Same-ion TM-octahedra motif
+------------------------------------------------------------
+  covered by Robredo:            105
+  NOT covered by Robredo:        272
+  estimated metallic (bestU):    19
+  estimated gapped (bestU):      86
+  undetermined at best-fit U:    0
+  metallic fraction of covered:  0.181

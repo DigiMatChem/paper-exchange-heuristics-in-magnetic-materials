@@ -25,8 +25,10 @@ thresholds = [0.05, 0.3, 0.5, 0.8, 1.0]
 zero_magmom_failures = {k: [] for k in thresholds}  # due to non-zero magmoms at anionic sites at given threshold
 isolated_sites_count = {k: [] for k in thresholds}
 
-# no orbital ordering assumed in d3 and assumed high-spin d5
-no_oo_ions = ["V2", "Cr3", "Mn4", "Mn2", "Fe3"]
+# element -> integer oxidation states with no assumed orbital ordering
+no_oo_map = {"V": {2}, "Cr": {3}, "Mn": {4, 2}, "Fe": {3}}
+no_oo_pairs = {(el, ox) for el, oxset in no_oo_map.items() for ox in oxset}
+
 
 for zero_magmom_threshold in thresholds:
     all_stats_dict = {}
@@ -83,7 +85,13 @@ for zero_magmom_threshold in thresholds:
                     if "oxygen" in datastring:
                         test_df = test_df.loc[test_df["ligand_el_set"]=={"O"}]
                     if "no_oo_ions" in datastring:
-                        test_df = test_df.loc[test_df["site_ion"].isin(no_oo_ions)]
+                        oxi = test_df["site_oxidation"]
+                        is_integral = (oxi - oxi.round()).abs() <= 1e-6
+                        # build (element, rounded-oxidation) tuples; only integral rows can match
+                        pair = list(zip(test_df["site_element"], oxi.round().astype("Int64")))
+                        in_set = pd.Series([p in no_oo_pairs for p in pair], index=test_df.index)
+                        test_df = test_df.loc[is_integral & in_set]
+                        
                     if not test_df.empty:
                         entries += 1
                         n_lattice_points = df.at[md_id, "n_mag_lattice_points"]
@@ -96,6 +104,28 @@ for zero_magmom_threshold in thresholds:
                         all_spin_occus.extend(occus)
 
                 all_spin_occus_df = pd.DataFrame(columns=["spin_angle", "bond_angle", "occurrence"], data=all_spin_occus)
+
+                # Count percentage of orderings with bond angles > x that are AFM
+                # and percentage of  orderings with bond angles around 90° that are FM
+                print(datastring, normalize_string, ligand_multiplicity_string)
+                print(f"{entries} structures contribute to the {datastring} subset.")
+                for ba in [100, 110, 120]:
+                    afm_l = all_spin_occus_df.loc[(all_spin_occus_df["bond_angle"] > ba)
+                                                &(all_spin_occus_df["spin_angle"] >= 170.0) ]["occurrence"].values.sum()
+                    fm_l = all_spin_occus_df.loc[(all_spin_occus_df["bond_angle"] > ba)
+                                                &(all_spin_occus_df["spin_angle"] <= 10.0) ]["occurrence"].values.sum()
+                    print(f"Fraction of orderings above {ba}° that are AFM: {afm_l / (afm_l + fm_l)}")
+
+                for ba_interval in [5, 10, 15]:
+                    afm_l = all_spin_occus_df.loc[(all_spin_occus_df["bond_angle"] >= 90 - ba_interval)
+                                                & (all_spin_occus_df["bond_angle"] <= 90 + ba_interval)
+                                                &(all_spin_occus_df["spin_angle"] >= 170.0) ]["occurrence"].values.sum()
+                    
+                    fm_l = all_spin_occus_df.loc[(all_spin_occus_df["bond_angle"] >= 90 - ba_interval)
+                                                & (all_spin_occus_df["bond_angle"] <= 90 + ba_interval)
+                                                &(all_spin_occus_df["spin_angle"] <= 10.0) ]["occurrence"].values.sum()
+                    print(f"Fraction of orderings in interval (90 plus minus {ba_interval})° that are FM: {fm_l / (afm_l + fm_l)}")
+                
 
                 # Create and save one-dimensional histograms of bond angle occurrences as f(spin angle)
                 one_d_fig = go.Figure(layout=go.Layout(xaxis=go.layout.XAxis(title="Bond angle (°)"),

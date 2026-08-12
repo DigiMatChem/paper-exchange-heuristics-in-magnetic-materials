@@ -49,6 +49,8 @@ This folder contains all scripts to
   - identify entries with the same crystallographic structure (without magnetic information)
   - out of groups of crystallographic multiples, select one entry as per highest magnetic transition / experiment 
   temperature > newest publication > pseudo-random choice  
+- compare oxidation states obtained from 2 independent methods ([4_check_oxidation_state_method_agreement.py](data_retrieval_and_preprocessing_MAGNDATA/4_check_oxidation_state_method_agreement.py)). This is used later in the statistical analysis to investigate whether the observed trends and dataset differences are due to mixed-valence compounds and compounds with uncertain oxidation states.
+- compare the p and ap scores introduced in this work to conventional magnetism classes ([5_compare_p_score_and_classic_targets.py](data_retrieval_and_preprocessing_MAGNDATA/5_compare_p_score_and_classic_targets.py))
 
 The subfolder `data` contains the main output of these scripts (`df_grouped_and_chosen_commensurate_MAGNDATA.json`) that is required for the stat. analysis and the ML
 as well as the log of MAGNDATA structures
@@ -69,6 +71,7 @@ commensurate MAGNDATA entries
 as a function of the angle between the magnetic vectors (spin angle) of nearest neighbor transition metal (TM) sites 
 that are octahedrally coordinated and that are the same ions (the subset relevant to the simplification of the Kanamori-Goodenough-Anderson (KGA) rules discussed in our paper). Includes plots,
 statistics and the Kolmogorov-Smirnov (KS) test to compare AFM and FM bond angle distributions
+- [2_analyze_TM_octahedra_same_ions-no-mixed-valence-and-oxi-agreement.ipynb](statistical_analysis/MAGNDATA/2_analyze_TM_octahedra_same_ions-no-mixed-valence-and-oxi-agreement.ipynb) further analyses the subset of compounds where 2 independent oxidation state assignment methods agree, eliminating mixed-valence compounds and compounds with uncertain oxidation states. In both scripts, the subset of ions not exhibiting orbital ordering (d3 and assumed high-spin d5) is analyzed as well.
 - The scripts `2_analyze_TM_octahedra_same_ions_90-deg_*.ipynb` analyze possible reason for KGA rule breaking in AFM 
 spin orderings with 90 deg bond angles that are discussed in the SI
 - [2_analyze_TM_octahedra_90-deg_ion_pairs.ipynb](statistical_analysis/MAGNDATA/2_analyze_TM_octahedra_90-deg_ion_pairs.ipynb)
@@ -105,15 +108,18 @@ to investigate in
 if the bond angle - magnetism trends found in 
 [2_analyze_TM_octahedra_same_ions.ipynb](statistical_analysis/MAGNDATA/2_analyze_TM_octahedra_same_ions.ipynb) are a function of the chosen subset
 of cryst. unique entries (see SI for discussion).
+- to estimate how well the insulating assumption holds in our analyzed dataset, we extract band gaps from high-throughput calculations of Robredo et al., Sci. Adv. 11, eadv8780 (2025) in [5_extract_band_gaps_from_Robredo_et_al_database_SI_pdf.py](statistical_analysis/MAGNDATA/5_extract_band_gaps_from_Robredo_et_al_database_SI_pdf.py). From the overlap of our analyzed structures with connected TM octahedra of the same ion and those where bandgap values are present, we then calculate the fraction of insulating compounds in [6_check_overlap_Robredo_band_gaps_with_our_dataset.py](statistical_analysis/MAGNDATA/6_check_overlap_Robredo_band_gaps_with_our_dataset.py).
 
 ### MP
 - [1_get_coordinationnet_features_of_MP_database.py](statistical_analysis/MP/1_get_coordinationnet_features_of_MP_database.py) 
 extracts the structurally unique dataset of the MagneticOrderingsWorkflow dataset from NC Frey et al. Science Advances 2020, 6 (50), eabd1076,
  collects metadata on the entries and represents the magnetic structures as `CoordinationFeatures` objects.
+- [1b_check_oxidation_state_method_agreement.py](statistical_analysis/MP/1b_check_oxidation_state_method_agreement.py) compares oxidation states obtained from 2 independent methods. This is used later in the statistical analysis to investigate whether the observed trends and dataset differences are due to mixed-valence compounds and compounds with uncertain oxidation states.
 - [2_get_bond_angle_statistics_of_MP_database.py](statistical_analysis/MP/2_get_bond_angle_statistics_of_MP_database.py)
 collects info on magnetic edges. Bond angle occurrences are analyzed as a function of the spin angle, 
 both for nearest neighbor TM sites and their subset that are octahedrally coordinated and the same ion. Includes plots, statistics and 
 the Kolmogorov-Smirnov (KS) test to compare AFM and FM bond angle distributions.
+- [2_get_bond_angle_statistics_of_MP_database-no-mixed-valence-and-only-agreeing-oxi-states.py](statistical_analysis/MP/2_get_bond_angle_statistics_of_MP_database-no-mixed-valence-and-only-agreeing-oxi-states.py) further analyses the subset of connected TM octahedra of the same ion where 2 independent oxidation state assignment methods agree, eliminating mixed-valence compounds and compounds with uncertain oxidation states. In this and the above script, the subset of ions not exhibiting orbital ordering (d3 and assumed high-spin d5) is analyzed as well.
 - [2_analyze_TM_octahedra_ion_pairs_at_large_bond_angles.ipynb](statistical_analysis/MP/2_analyze_TM_octahedra_ion_pairs_at_large_bond_angles.ipynb)
 analyzes the FM/AFM occurrence ratio per ion pair in spin orderings of neighboring TM octahedra with bond angles above 150 deg.
 - [2_analyze_TM_octahedra_ion_pairs_at_corner_connections.ipynb](statistical_analysis/MP/2_analyze_TM_octahedra_ion_pairs_at_corner_connections.ipynb) analyzes the FM/AFM occurrence ratio per ion pair in spin orderings of neighboring TM octahedra that are corner-connected.
